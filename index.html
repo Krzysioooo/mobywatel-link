@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Logowanie mObywatel</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #f4f6f9; color: #1b1b1b; }
+  main { max-width: 28rem; padding: 2rem 1.5rem; text-align: center; }
+  h1 { font-size: 1.4rem; margin: 0 0 .75rem; }
+  p { line-height: 1.5; margin: .5rem 0 1.25rem; }
+  a.btn { display: block; padding: 1.1rem; border-radius: .75rem; background: #0052a5; color: #fff; font-size: 1.2rem; font-weight: 600; text-decoration: none; }
+  .err { color: #a00; }
+  small { display: block; margin-top: 1.5rem; color: #666; }
+</style>
+</head>
+<body>
+<main id="m">
+  <h1>Logowanie mObywatel</h1>
+  <p>Ładowanie…</p>
+</main>
+<script>
+  // The login code arrives after "#". Browsers never send that part to the server, so it stays on this phone.
+  (function () {
+    var m = document.getElementById("m");
+    var code = "";
+    try { code = decodeURIComponent(location.hash.slice(1)); } catch (e) { code = ""; }
+    history.replaceState(null, "", location.pathname); // remove the code from the address bar and history
+    var parts = code.split(";");
+    var wellFormed = /^[A-Za-z0-9;_.\-]{20,300}$/.test(code) && parts.length >= 10 && /^[0-9]{9,11}$/.test(parts[9]);
+    if (!wellFormed) {
+      m.innerHTML = '<h1>Logowanie mObywatel</h1><p class="err">Ten link jest niepoprawny. Wyślij botowi /zaloguj jeszcze raz.</p>';
+      return;
+    }
+    var left = Number(parts[9]) - Math.floor(Date.now() / 1000);
+    if (left <= 0) {
+      m.innerHTML = '<h1>Logowanie mObywatel</h1><p class="err">Ten link już wygasł. Wyślij botowi /zaloguj jeszcze raz.</p>';
+      return;
+    }
+    var mins = Math.max(1, Math.round(left / 60));
+    m.innerHTML =
+      '<h1>Logowanie mObywatel</h1>' +
+      '<p>Dotknij przycisku, potem w aplikacji sprawdź, do jakiej usługi się logujesz, i zatwierdź.</p>' +
+      '<a class="btn" id="go">Otwórz mObywatel</a>' +
+      '<small>Link ważny jeszcze ok. ' + mins + ' min.</small>';
+    document.getElementById("go").href = "mobywatel://app/institutions?qrCode=" + code;
+  })();
+</script>
+</body>
+</html>
